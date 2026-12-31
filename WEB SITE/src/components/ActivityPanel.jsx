@@ -8,8 +8,8 @@ import { downloadActivityCsv } from "~/lib/activity-export";
 const CHART_POINTS = 30;
 
 // Nilai di kartu: satu angka desimal kecuali parameter menentukan lain (field `decimals`);
-// nilai tak valid ditampilkan 0
-const format = (n, decimals = 1) => (Number.isFinite(n) ? n : 0).toFixed(decimals);
+// nilai tak tersedia ditampilkan sebagai tanda pisah
+const format = (n, decimals = 1) => Number.isFinite(n) ? n.toFixed(decimals) : "—";
 
 // Enam kartu parameter + grafik "Activity" (dengan pilihan parameter dan export CSV).
 // Dipakai halaman PLTS, PLTMH, dan PLTB; datanya pembacaan live dari alat, bukan dari kontrol simulator.
@@ -33,7 +33,8 @@ export default function ActivityPanel(props) {
     props
       .history()
       .slice(-CHART_POINTS)
-      .map((point) => ({ x: point.t, y: Math.round(point[metric().key] * 100) / 100 }))
+      .filter(point => Number.isFinite(point[metric().key]))
+      .map((point) => ({ x: point.t, y: point[metric().key] }))
   );
 
   return (

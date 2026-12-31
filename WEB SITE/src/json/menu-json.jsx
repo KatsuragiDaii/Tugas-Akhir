@@ -21,6 +21,9 @@ export const menuRows = [
         label: "PLTB", description: "sistem pembangkit listrik tenaga Angin", url: "/pltb", icon: "wind", roles: ["dosen","asisten","pltb"]
     },
     {
-        label: "Smart Grid", description: "monitoring gabungan PLTS, PLTB, dan PLTMH", url: "/smartgrid", icon: "grid", roles: ["dosen","asisten"]
+        label: "Smartgrid", description: "monitoring pembangkit dan rencana distribusi tiga cluster", url: "/smartgrid", icon: "grid", roles: ["dosen","asisten","praktikan","plts","pltmh","pltb"]
+    },
+    {
+        label: "AI Analitik", description: "analisis kurva I–V/P–V dan skenario energi lokal", url: "/ai-analitik", icon: "analytics", roles: ["dosen","asisten","praktikan","plts","pltmh","pltb"]
     }
 ]

@@ -8,10 +8,10 @@
 export const PLTMH_PARAMETERS = [
     { key: "flow",     label: "Turbine Water Flow", unit: " m³/s",    chartUnit: "m³/s",    icon: "drop" },
     { key: "voltage",  label: "Voltage",            unit: " V",       chartUnit: "V",       icon: "bolt" },
-    { key: "current",  label: "Current",            unit: " A",       chartUnit: "A",       icon: "bolt" },
+    { key: "current",  label: "Current",            unit: " mA",       chartUnit: "mA",       decimals: 3, icon: "bolt" },
     { key: "pressure", label: "Pressure",           unit: " psi/bar", chartUnit: "psi/bar", icon: "gauge" },
     { key: "rpm",      label: "Turbine Rotation",   unit: " RPM",     chartUnit: "RPM",     icon: "rotate" },
-    { key: "power",    label: "Power",              unit: " W",       chartUnit: "W",       icon: "bolt" },
+    { key: "power",    label: "Power",              unit: " W",       chartUnit: "W",       decimals: 5, icon: "bolt" },
 ];
 
 // Parameter yang dipilih saat halaman dibuka

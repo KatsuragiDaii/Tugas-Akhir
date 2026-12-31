@@ -1,5 +1,4 @@
 import { createSignal } from "solid-js";
-import { useNavigate } from "@solidjs/router"; // Import useNavigate
 import { UseAuthCtx } from "~/context/auth.context";
 import styles from "../../css/login.module.css"
 import MessageViewer from "../../components/message-viewer"
@@ -10,13 +9,11 @@ export default function FormLogin() {
 
     const [username, setusername] = createSignal("");
     const [password, setPassword] = createSignal("");
-    const navigate = useNavigate(); 
 
     const handleSubmit = (e) => {
         e.preventDefault();
 
         login({ username: username(), password: password() })
-        navigate("/dashboard");
 
     };
 

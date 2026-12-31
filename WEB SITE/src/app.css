@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The shell owns the viewport; only main content and a tall sidebar scroll.
+   Lock both document elements to prevent trackpad scroll chaining/rubber-band
+   overscroll from moving the entire app and exposing the background below it. */
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #f0f0f0;
+}
+
+.sisgrid-shell {
+  /* Keep the shell anchored even when focus/scrollIntoView moves the document. */
+  position: fixed;
+  inset: 0;
+  height: 100vh; /* Fallback for browsers without dynamic viewport units. */
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.sisgrid-page-scroll {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: none;
+}
+
 /* ---------- Slider kontrol simulator (SliderControl.jsx) ----------
    Bagian terisi dibuat dari gradient; lebarnya diatur lewat variabel --fill
    (persen) yang diisi dari komponen. */

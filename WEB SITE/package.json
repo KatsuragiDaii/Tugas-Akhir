@@ -4,7 +4,17 @@
   "scripts": {
     "dev": "vinxi dev --port 3081",
     "build": "vinxi build",
-    "start": "vinxi start --port 3081"
+    "start": "vinxi start --port 3081",
+    "test:plts-model": "node --test tests/plts-model.test.mjs",
+    "test:pltmh-model": "node --test tests/pltmh-model.test.mjs",
+    "test:pltmh-interlock": "node --test tests/pltmh-interlock.test.mjs",
+    "test:pltmh-pump": "node --test tests/pltmh-pump.test.mjs",
+    "test:energy-analytics": "node --test tests/energy-analytics.test.mjs tests/energy-scenarios.test.mjs tests/analytics-preview.test.mjs",
+    "test:pltb-model": "node --test tests/pltb-model.test.mjs",
+    "test:device-log": "node --test tests/device-log.test.mjs",
+    "test:smartgrid": "node --test tests/smartgrid.test.mjs tests/generator-grid.test.mjs tests/distribution-grid.test.mjs tests/smartgrid-stream.test.mjs",
+    "test:virtual-grid": "node --test tests/virtual-grid.test.mjs",
+    "test:connected-grid": "node --test tests/connected-grid.test.mjs"
   },
   "dependencies": {
     "@solidjs/router": "^0.15.0",

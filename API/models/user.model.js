@@ -53,9 +53,9 @@ Row.findById = (id, result) => {
 };
 
 Row.findByName = (name, result) => {
-    const str = `SELECT * FROM ${Row.tabelName} WHERE name = "${name}"`
+    const str = `SELECT * FROM ${Row.tabelName} WHERE name = ?`
     // console.log("Query: ", str);
-    sql.query(str, (err, res) => {
+    sql.query(str, [name], (err, res) => {
         if (err) {
             console.log("error: ", err);
             result(err, null);

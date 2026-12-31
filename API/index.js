@@ -1,6 +1,7 @@
 const moment = require("moment");
 const express = require("express");
 const cors = require("cors");
+
 const dotenv = require("dotenv");
 const app = express();
 dotenv.config();
@@ -29,6 +30,7 @@ require("./routes/praktikum.route")(app);
 require("./routes/users.route")(app);
 require("./routes/command.route")(app);
 require("./routes/log.route")(app);
+require("./routes/smartgrid.route")(app);
 
 const PORT = process.env.APP_PORT || 8080;
 const server = app.listen(PORT, (error) => {

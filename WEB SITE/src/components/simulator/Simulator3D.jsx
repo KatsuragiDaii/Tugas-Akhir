@@ -22,7 +22,8 @@ import { ResetViewIcon, RotateIcon } from "~/components/icons";
 //                  bagian yang ukuran sorotannya berubah saat bergerak, serta lowPriorityParts:
 //                  Set nama bagian tembus pandang (mis. kaca) yang hanya dipilih bila tidak ada
 //                  bagian lain di belakangnya pada titik klik
-//   camera       { position: [x, y, z], target: [x, y, z] } tampilan awal kamera
+//   camera       { position, target, fit?, bounds? } preset reaktif; fit membingkai model
+//                sesuai rasio layar. bounds opsional: [min, max] untuk ruang animasi.
 //   parts        daftar bagian { name, description, control, chip } (nama harus sama dengan di model)
 //   state        keadaan simulasi, diteruskan ke model.setState; boleh objek reaktif
 //   ariaLabel    deskripsi singkat model untuk pembaca layar
@@ -30,12 +31,17 @@ import { ResetViewIcon, RotateIcon } from "~/components/icons";
 //   class        kelas CSS untuk area model (tentukan tingginya di sini, mis. "h-[380px]")
 //   onSelect     dipanggil dengan info bagian ({ name, description, control }) saat bagian dipilih,
 //                dan dengan null saat pilihan dihapus
+//   onStatus     dipanggil saat loading, ready, atau fallback (opsional)
 //
 // Three.js dimuat dinamis di browser (tidak ikut di server maupun di bundel awal halaman).
 
 const CLICK_SLOP_PX = 5; // geser kurang dari ini dianggap klik, bukan memutar model
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const isVisible = (object) => {
+  for (let node = object; node; node = node.parent) if (!node.visible) return false;
+  return true;
+};
 
 export default function Simulator3D(props) {
 
@@ -46,6 +52,7 @@ export default function Simulator3D(props) {
   const [status, setStatus] = createSignal("loading"); // loading | ready | fallback
   const [selected, setSelected] = createSignal(null);  // nama bagian yang dipilih
   const [rotating, setRotating] = createSignal(false);
+  createEffect(() => props.onStatus?.(status()));
 
   const partInfo = (name) => props.parts?.find((part) => part.name === name);
   const info = () => (selected() ? partInfo(selected()) ?? { name: selected() } : null);
@@ -63,6 +70,11 @@ export default function Simulator3D(props) {
   createEffect(() => {
     const state = props.state; // dibaca di luar `if` agar efek selalu melacaknya
     if (status() === "ready") api.model.setState(state);
+  });
+
+  createEffect(() => {
+    const preset = props.camera;
+    if (status() === "ready") api.setCamera(preset);
   });
 
   onMount(async () => {
@@ -172,7 +184,7 @@ export default function Simulator3D(props) {
     const updateSelectionBox = () => {
       box.makeEmpty();
       for (const mesh of selectedMeshes) {
-        if (mesh.userData.noBounds) continue;
+        if (mesh.userData.noBounds || !isVisible(mesh)) continue;
         mesh.updateWorldMatrix(true, false); // induknya (mis. panel yang miring) mungkin baru berubah
         box.expandByObject(mesh);
       }
@@ -239,7 +251,9 @@ export default function Simulator3D(props) {
       const rect = canvas.getBoundingClientRect();
       ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
-      const hits = ray.intersectObjects(model.pickables, false);
+      // Three.js raycast tidak memeriksa visibility induk. Potongan kabinet yang
+      // disembunyikan tidak boleh menghalangi pemilihan komponen di dalamnya.
+      const hits = ray.intersectObjects(model.pickables.filter(isVisible), false);
       // Bagian tembus pandang (kaca) tidak boleh menutupi bagian di belakangnya
       const hit = hits.find((h) => !model.lowPriorityParts?.has(h.object.userData.partName)) ?? hits[0];
       return hit?.object ?? null;
@@ -294,6 +308,14 @@ export default function Simulator3D(props) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      if (cameraPreset.fit) {
+        const previousDistance = homePosition.distanceTo(homeTarget);
+        updateHome();
+        const ratio = homePosition.distanceTo(homeTarget) / previousDistance;
+        camera.position.sub(controls.target).multiplyScalar(ratio).add(controls.target);
+        cameraMove = null;
+        controls.update();
+      }
       renderNow(); // langsung digambar: setSize mengosongkan canvas
     };
     const resizeObserver = new ResizeObserver(resize);
@@ -312,8 +334,39 @@ export default function Simulator3D(props) {
     canvas.addEventListener("webglcontextrestored", onContextRestored);
 
     // ---- Kamera ----
+    let cameraPreset = props.camera;
     const homePosition = new THREE.Vector3(...props.camera.position);
     const homeTarget = new THREE.Vector3(...props.camera.target);
+    const updateHome = () => {
+      homePosition.set(...cameraPreset.position);
+      homeTarget.set(...cameraPreset.target);
+      if (!cameraPreset.fit) return;
+      const bounds = new THREE.Box3();
+      if (cameraPreset.bounds) {
+        bounds.min.set(...cameraPreset.bounds[0]);
+        bounds.max.set(...cameraPreset.bounds[1]);
+      } else {
+        model.root.updateMatrixWorld(true);
+        model.root.traverse((object) => {
+          if (object.isMesh && isVisible(object)) bounds.expandByObject(object);
+        });
+      }
+      if (bounds.isEmpty()) return;
+      const direction = homePosition.clone().sub(homeTarget).normalize();
+      const right = new THREE.Vector3(0, 1, 0).cross(direction).normalize();
+      const up = direction.clone().cross(right);
+      const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      let distance = controls.minDistance;
+      for (const x of [bounds.min.x, bounds.max.x])
+        for (const y of [bounds.min.y, bounds.max.y])
+          for (const z of [bounds.min.z, bounds.max.z]) {
+            const point = new THREE.Vector3(x, y, z).sub(homeTarget);
+            const extent = Math.max(Math.abs(point.dot(right)) / camera.aspect, Math.abs(point.dot(up)));
+            distance = Math.max(distance, point.dot(direction) + extent * 1.16 / tanHalf);
+          }
+      homePosition.copy(homeTarget).addScaledVector(direction, distance);
+      controls.maxDistance = Math.max(10, distance * 2);
+    };
     // Hentikan sisa gerak (inersia) kamera: dipakai saat reset dan saat putar otomatis dimatikan
     const stopInertia = () => {
       controls.enableDamping = false;
@@ -336,6 +389,13 @@ export default function Simulator3D(props) {
       if (!on) stopInertia(); // berhenti seketika, tidak meluncur beberapa detik
       setRotating(on);
       needsRender = true;
+    };
+    const setCamera = (preset) => {
+      cameraPreset = preset;
+      clear();
+      setAutoRotate(false);
+      updateHome();
+      resetCamera();
     };
 
     // ---- Putaran animasi ----
@@ -369,9 +429,9 @@ export default function Simulator3D(props) {
     };
     raf = requestAnimationFrame(loop);
 
-    api = { model, select, clear, resetCamera, setAutoRotate };
-    setStatus("ready");
+    api = { model, select, clear, resetCamera, setAutoRotate, setCamera };
     resize();
+    setStatus("ready");
 
     teardown = () => {
       cancelAnimationFrame(raf);

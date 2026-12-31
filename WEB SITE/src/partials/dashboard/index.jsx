@@ -1,13 +1,17 @@
-import { Index, Show } from "solid-js";
-import { createSignal } from "solid-js";
-import { useNavigate } from "@solidjs/router";
+import { For, Show } from "solid-js";
 import { UseAuthCtx } from "~/context/auth.context";
+import PageHeader from "~/components/PageHeader";
+import { GridIcon, NavIcon } from "~/components/icons";
+import { InformationNav } from "~/components/responsive/sidebar.responsive";
+import { canReadGrid } from "~/lib/smartgrid";
+import "./dashboard.css";
 
 const items = [
   {
     title: "PLTS",
     role: "plts",
-    description: "Solar Panel simulation practical",
+    icon: "sun", category: "Tenaga surya",
+    description: "Pelajari panel surya, konversi energi, dan kinerja sistem fotovoltaik.",
     extraInfo: `Praktikum Pembangkit Listrik Tenaga Surya (PLTS) ini dirancang untuk memberikan pemahaman mendalam mengenai teknologi energi terbarukan, khususnya tenaga surya.
 Dalam praktikum ini, mahasiswa akan mempelajari:
 1. Komponen utama PLTS seperti panel surya, inverter, baterai, dan pengontrol daya.
@@ -21,7 +25,8 @@ Dengan memahami teknologi ini, mahasiswa diharapkan dapat mendukung transisi ene
   {
     title: "PLTB",
     role: "pltb",
-    description: "Wind Turbine simulation practical",
+    icon: "wind", category: "Tenaga bayu",
+    description: "Amati pengaruh aliran angin terhadap putaran turbin dan daya listrik.",
     extraInfo: `Praktikum PLTB (Pembangkit Listrik Tenaga Bayu) adalah kegiatan pembelajaran praktis untuk memahami prinsip kerja, komponen, dan teknologi yang digunakan dalam pembangkit listrik berbasis energi angin.
 Mahasiswa akan mempelajari:
 1. Konsep konversi energi angin menjadi energi listrik.
@@ -35,7 +40,8 @@ Melalui praktikum ini, mahasiswa tidak hanya belajar teori tetapi juga mendapat 
   {
     title: "PLTMH",
     role: "pltmh",
-    description: "Micro Hydro simulation practical",
+    icon: "drop", category: "Tenaga mikrohidro",
+    description: "Eksplorasi turbin Pelton, Crossflow, Kaplan, dan Francis dalam satu alat.",
     extraInfo: `Praktikum Pembangkit Listrik Tenaga Mikro Hidro (PLTMH) berfokus pada prinsip kerja, perancangan, instalasi, dan pengoperasian sistem PLTMH.
 Dalam praktikum ini, mahasiswa akan mempelajari:
 1. Observasi dan analisis lokasi untuk pembangkit mikro hidro.
@@ -48,70 +54,49 @@ Melalui praktikum ini, mahasiswa akan mendapatkan wawasan akademik dan keterampi
   },
 ];
 
-function Card(props) {
-  const navigate = useNavigate();
-  const [showInfo, setShowInfo] = createSignal(false);
-
-  return (
-    <div class="relative bg-gray-900 text-white rounded-lg overflow-hidden shadow-lg w-full max-w-md">
-      {/* Gambar Card */}
-      <div class="relative">
-        <img src={props.imageUrl} alt={props.title} class="object-cover w-full h-40 opacity-70" />
-
-        {/* Tanda seru (!), klik untuk menampilkan informasi */}
-        <button
-          class="absolute top-2 right-2 bg-black text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center"
-          onClick={() => setShowInfo(!showInfo())}
-        >
-          {/* <p>{showInfo()? "show" : "hide"}</p> */}
-          !
-        </button>
-      </div>
-
-      {/* Konten Utama */}
-      <div class="p-4">
-        <h2 class="text-xl font-bold">{props.title}</h2>
-        <p>{props.description}</p>
-        <button
-          onClick={() => navigate(props.url)}
-          class="mt-2 px-3 py-1 text-sm text-white bg-blue-500 rounded hover:bg-blue-600"
-        >
-          Click here
-        </button>
-      </div>
-
-      {/* Informasi Tambahan */}
-      {showInfo() && (
-        <div class="p-4 bg-gray-100 text-sm text-gray-900 mt-2 rounded whitespace-pre-line">
-          {props.extraInfo}
-        </div>
-      )}
+function PracticumCard(props) {
+  const item = props.item;
+  return <article class={`dash-card dash-card-${item.role}`}>
+    <div class="dash-card-image">
+      <img src={item.imageUrl} alt={`Ilustrasi pembangkit ${item.title}`} width="640" height="360" loading="lazy" />
+      <span class="dash-category"><NavIcon name={item.icon} class="w-4 h-4" />{item.category}</span>
     </div>
-  );
+    <div class="dash-card-body">
+      <div class="dash-card-heading"><h3>{item.title}</h3><span class="dash-card-icon"><NavIcon name={item.icon} class="w-6 h-6" /></span></div>
+      <p>{item.description}</p>
+      <div class="dash-card-tags"><span>Model 3D</span><span>Monitoring & kontrol</span></div>
+      <a class="dash-open" href={item.url}>Buka {item.title}</a>
+      <details class="dash-info"><summary>Pelajari praktikum</summary><div>{item.extraInfo}</div></details>
+    </div>
+  </article>;
 }
 
 export default function ContentDashboard() {
-  let delay = 0;
   const { auth } = UseAuthCtx();
-  return (
-    <div class="flex flex-wrap gap-6 h-full w-full justify-center px-10 py-6">
-      {/* <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-full w-full justify-center px-10 py-6"> */}
-      <Index each={items}>
-        {(item, index) => (
-          <Show when={auth() && auth().role && (item().role === auth().role) || ["root", "admin", "dosen", "asisten"].findIndex(role => role === auth().role) > 0}>
-            <div class="relative p-4">
-              <Card
-                animation={`animate-in fade-in zoom-in delay-${(delay += 100 * (index + 1))} duration-300`}
-                title={item().title }
-                description={item().description}
-                extraInfo={item().extraInfo}
-                imageUrl={item().imageUrl}
-                url={item().url}
-              />
-            </div>
-          </Show>
-        )}
-      </Index>
-    </div>
-  );
+  const visibleItems = () => items.filter(item => ["root", "admin", "dosen", "asisten"].includes(auth()?.role) || item.role === auth()?.role);
+  return <div class="dash-page font-poppins">
+    <div class="dash-mobile-brand"><a href="/dashboard" aria-label="Dashboard SISGRID"><img src="/sisgrid-logo.svg" alt="Logo SISGRID" width="150" height="48" /></a><InformationNav compact /></div>
+    <PageHeader title="Dashboard" icon={<GridIcon class="w-10 h-10 sm:w-12 sm:h-12" />} />
+    <section class="dash-welcome" aria-labelledby="dash-welcome-title">
+      <div><span class="dash-eyebrow">LABORATORIUM ENERGI TERBARUKAN</span><h2 id="dash-welcome-title">Mulai praktikum Anda.</h2>
+        <p>Jelajahi model 3D, pantau pengukuran, dan kendalikan pembangkit dari satu tempat.</p></div>
+      <div class="dash-welcome-note"><strong>Belajar dari alat nyata</strong><p>Periksa koneksi dan kondisi alat pada halaman praktikum sebelum memulai pengujian.</p></div>
+    </section>
+    <Show when={visibleItems().length}>
+      <section aria-labelledby="dash-plants-title">
+        <div class="dash-section-heading"><div><h2 id="dash-plants-title">Pilih pembangkit</h2><p>Akses praktikum sesuai penugasan akun Anda.</p></div><span>Model 3D · Data log 5 detik</span></div>
+        <div class="dash-grid"><For each={visibleItems()}>{item => <PracticumCard item={item} />}</For></div>
+      </section>
+    </Show>
+    <Show when={canReadGrid(auth()?.role)}>
+      <section class="dash-smartgrid" aria-labelledby="dash-grid-title">
+        <div class="dash-smartgrid-icon"><GridIcon class="w-9 h-9" /></div>
+        <div class="dash-smartgrid-copy"><span class="dash-eyebrow">PRAKTIKUM TERHUBUNG</span><h2 id="dash-grid-title">Smart Grid</h2>
+          <p>Pantau PLTS, PLTMH, dan PLTB, lalu susun kombinasi sumber untuk Cluster A, B, dan C.</p>
+          <span class="dash-grid-note">Pengukuran sumber dari alat nyata; penyaluran cluster direncanakan dalam praktikum.</span></div>
+        <a href="/smartgrid" class="dash-open">Buka Smart Grid</a>
+      </section>
+    </Show>
+    <Show when={!visibleItems().length && !canReadGrid(auth()?.role)}><div class="dash-empty">Belum ada praktikum untuk akun ini. Hubungi pengelola untuk penugasan akses.</div></Show>
+  </div>;
 }

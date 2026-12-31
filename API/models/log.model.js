@@ -56,9 +56,9 @@ Row.insert = (params) => {
     Row.tableName = params.group + "_" + params.periode;
     sql.query(`INSERT INTO ${Row.tableName} SET ?`, params.data, (err, res) => {
         if (err) {
-            console.log("ERROR SQL INSERT", Row.tableName, err);
+            // console.log("ERROR SQL INSERT", Row.tableName, err);
         } else {
-            console.log("SQL INSERT", Row.tableName, params.group, new Date());
+            // console.log("SQL INSERT", Row.tableName, params.group, new Date());
         }
     });
 

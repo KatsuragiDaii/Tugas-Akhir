@@ -1,0 +1,29 @@
+﻿.act-wrap{display:grid;gap:18px;color:#20404b;font-size:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.act-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.act-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.act-card{background:white;border:1px solid #d6e1e4;border-radius:18px;padding:20px;min-width:0;font-variant-numeric:tabular-nums}
+.act-card h3,.act-card summary{font-weight:700;font-size:17px}
+.act-card p{font-size:13px;line-height:1.6;color:#49616b;margin:9px 0}
+.act-card a,.act-card summary{cursor:pointer;color:#106958;font-weight:600}
+.act-chip{font-size:12px;border-radius:20px;padding:4px 10px;background:#fff0d6;color:#83450d}
+.act-chip.good{background:#dcf5ec;color:#09624e}
+.act-value{font-size:clamp(24px,2.2vw,36px);font-weight:700;color:var(--ink);margin-top:14px}
+.act-trend{margin:18px 0;padding:12px 0;border-block:1px solid #e1ebef;font-size:12px;color:#526772}
+.act-trend svg{display:block;width:100%;color:var(--ink)}
+.act-empty{display:grid;place-items:center;min-height:80px}
+.act-card table{width:100%;min-width:550px;margin:12px 0}
+.act-card th,.act-card td{padding:10px;text-align:right;white-space:nowrap;border-bottom:1px solid #dfebed}
+.act-card th:first-child{text-align:left}
+.ea-page .ea-main-tabs{display:flex;flex-wrap:wrap}
+.ea-page .ea-main-tabs button{flex:1 1 180px}
+.ea-page [hidden]{display:none!important}
+@media(max-width:1050px){.act-cards{grid-template-columns:1fr}.act-card{padding:16px}.act-trend svg{max-height:140px}}
+
+﻿.daily-tools,.daily-result{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0}
+.daily-tools label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.daily-tools input,.daily-tools select,.daily-tools button{min-height:42px;padding:8px 14px;border:1px solid #b8ccce;border-radius:10px;background:white;color:#20404b}
+.daily-tools button:not(:disabled){cursor:pointer;background:#12665d;color:white}
+.daily-tools button:disabled{opacity:.55}
+.daily-result{align-items:stretch}
+.daily-result div{flex:1 1 140px;padding:14px;border-radius:12px;background:#eef6f6;font-size:13px}
+.daily-result b{display:block;font-size:20px;color:#12665d}

@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon index.js"
+    "start": "nodemon index.js",
+    "test:device-log": "node --test tests/device-log.test.js",
+    "test:smartgrid": "node --test tests/smartgrid.test.js tests/smartgrid-clusters.test.js tests/smartgrid-hmi.test.js tests/mqtt-config.test.js tests/mqtt-transport.test.js tests/smartgrid-stream.test.js",
+    "check:smartgrid": "node scripts/check-smartgrid.js"
   },
   "author": "",
   "license": "ISC",

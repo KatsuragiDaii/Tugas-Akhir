@@ -59,6 +59,29 @@ export function GridIcon(props) {
   );
 }
 
+export function HomeIcon(props) {
+  return (
+    <svg {...svgProps(props)}>
+      <path d="m3 10 9-7 9 7M5 9v12h14V9" />
+      <path d="M9 21v-8h6v8" />
+    </svg>
+  );
+}
+
+export function AnalyticsIcon(props) {
+  return <svg {...svgProps(props)}><path d="M4 3v17h17M7 14l4-5 4 3 5-7"/><circle cx="11" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/></svg>;
+}
+
+export function InfoIcon(props) {
+  return (
+    <svg {...svgProps(props)}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v6" />
+      <circle cx="12" cy="7" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 // Avatar pengguna: lingkaran teal dengan siluet putih
 export function UserAvatarIcon(props) {
   return (
@@ -201,10 +224,13 @@ export function ParamIcon(props) {
 
 // Dipetakan dari field `icon` di json/menu-json.jsx
 const NAV_ICONS = {
+  home: HomeIcon,
+  info: InfoIcon,
   sun: SunIcon,
   drop: DropIcon,
   wind: WindIcon,
   grid: GridIcon,
+  analytics: AnalyticsIcon,
 };
 
 export function NavIcon(props) {

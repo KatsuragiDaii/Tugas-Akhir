@@ -1,3 +1,4 @@
+import {toMA,unitFor} from "./current-units.mjs";
 import { createMemo } from "solid-js";
 import { SOCKET_TAG } from "~/json/socket-tag-json";
 import { PV_TAG } from "~/json/pv-tag-json";
@@ -18,20 +19,20 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 //                 { tilt: 0..90 (derajat), dimmer: 0..100 (%), fan: bool, heater: bool }
 //                 semuanya 0 / false selama belum ada data
 //   readings() -> { temperature, humidity, light, voltage, current, power }
-//                 semuanya 0 selama belum ada data; power = voltage x current
+//                 semuanya 0 selama belum ada data; power (W) = voltage x current (mA) / 1000
 //   history()  -> riwayat pembacaan untuk grafik dan CSV, lihat createLiveSource
 export function createPltsLive() {
 
-    const { payload, online, readings, history } = createLiveSource(SOCKET_TAG.pltsPV, (p) => {
+    const { payload, connected, hasData, ageMs, fresh, online, readings, history } = createLiveSource(SOCKET_TAG.pltsPV, (p) => {
         const voltage = num(p[F.voltage]);
-        const current = num(p[F.current]);
+        const current = toMA(num(p[F.current]),unitFor("plts"));
         return {
             temperature: num(p[F.temperature]),
             humidity: num(p[F.humidity]),
             light: num(p[F.pv_lux]),
             voltage,
             current,
-            power: voltage * current,
+            power: voltage * current / 1000,
         };
     });
 
@@ -45,5 +46,5 @@ export function createPltsLive() {
         };
     });
 
-    return { online, device, readings, history };
+    return { connected, hasData, ageMs, fresh, online, device, readings, history };
 }
