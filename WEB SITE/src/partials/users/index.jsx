@@ -1,5 +1,5 @@
 import AccountEditor from "~/components/AccountEditor";
-import { createMemo, createResource, createSignal, For, Show } from "solid-js";
+import { createEffect, on, createMemo, createResource, createSignal, For, Show } from "solid-js";
 import { UseAuthCtx } from "~/context/auth.context";
 import { roleLabel } from "~/components/AccountPage";
 import { db } from "~/lib/db";
@@ -17,12 +17,23 @@ export default function ContentUsers() {
   };
   const [query, setQuery] = createSignal("");
   const [role, setRole] = createSignal("");
-  const [users, { refetch }] = createResource(token, async key => {
-    const response = await db.user.findAll(key);
-    if (!Array.isArray(response?.data)) throw Error("Daftar pengguna tidak tersedia.");
-    return response.data;
+  createEffect(on(token, () => {
+    setEditor(null); setNotice(""); setRole(""); setQuery("");
+  }, { defer:true }));
+  const [directory, { refetch }] = createResource(token, async key => {
+    try {
+      const result = await db.user.findAll(key);
+      if (Array.isArray(result?.data)) return { rows: result.data };
+      if (result?.status === 401) return { login:true, message:"Sesi Anda sudah tidak berlaku. Masuk kembali untuk memuat daftar pengguna." };
+      if (result?.status === 403) return { message:"Akun ini tidak memiliki izin untuk melihat daftar pengguna." };
+      if (result?.status === 503) return { message:"Database akun tidak tersedia. Coba muat ulang setelah koneksi pulih." };
+      return { message:"Server tidak dapat memuat daftar pengguna. Coba muat ulang." };
+    } catch {
+      return { message:"Koneksi ke server akun gagal. Periksa jaringan dan coba muat ulang." };
+    }
   });
-  const rows = () => users.error ? [] : users() || [];
+  const problem = () => directory()?.message;
+  const rows = () => directory()?.rows || [];
   const roles = createMemo(() => [...new Set(rows().map(u => u.role).filter(Boolean))].sort());
   const filtered = createMemo(() => rows().filter(u =>
     (!role() || role() === u.role) && (u.name || "").toLowerCase().includes(query().trim().toLowerCase())
@@ -43,8 +54,8 @@ export default function ContentUsers() {
       </div>
       <div class="sg-confirmed" aria-live="polite">
         <span class="sg-eyebrow">HASIL PENCARIAN</span>
-        <div class="sg-target-number">{users.loading || users.error ? "—" : filtered().length} <span>akun</span></div>
-        <p>{users.loading ? "Memuat daftar…" : users.error ? "Data belum tersedia" : "Dari " + rows().length + " akun terdaftar"}</p>
+        <div class="sg-target-number">{directory.loading || problem() ? "—" : filtered().length} <span>akun</span></div>
+        <p>{directory.loading ? "Memuat daftar…" : problem() ? "Data belum tersedia" : "Dari " + rows().length + " akun terdaftar"}</p>
       </div>
     </section>
     <Show when={editor()} keyed>{item =>
@@ -54,11 +65,18 @@ export default function ContentUsers() {
     <section class="sg-card">
       <div class="sg-intro"><h2>Daftar pengguna</h2>
         <div class="account-actions">
-          <Show when={manage()}><button class="sg-primary" onClick={()=>open("insert")}>Tambah pengguna</button></Show>
-          <button class="sg-secondary" disabled={users.loading} onClick={() => refetch()}>Muat ulang</button></div>
+          <Show when={manage() && !problem() && !directory.loading}><button class="sg-primary" onClick={()=>open("insert")}>Tambah pengguna</button></Show>
+          <button class="sg-secondary" disabled={directory.loading} onClick={() => refetch()}>Muat ulang</button></div>
       </div>
-      <Show when={users.error}><p role="alert" class="sg-notice sg-error">Gagal memuat pengguna. Coba muat ulang.</p></Show>
-      <Show when={!users.loading && !users.error}>
+      <Show when={problem() && !directory.loading}>
+        <div role="alert" class="sg-notice sg-error sg-intro">
+          <span>{problem()}</span>
+          <Show when={directory()?.login}>
+            <a class="sg-primary" rel="external" href="/login?reauth=1&next=users">Masuk kembali</a>
+          </Show>
+        </div>
+      </Show>
+      <Show when={!directory.loading && !problem()}>
         <Show when={filtered().length} fallback={<p class="sg-notice">Tidak ada pengguna yang cocok.</p>}>
           <div class="account-list">
             <For each={filtered()}>{user => {

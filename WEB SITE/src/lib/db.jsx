@@ -36,18 +36,13 @@ export const db = {
             return json
         },
         async findAll(token) {
-            const url = import.meta.env.VITE_API_SERVER_HOST + "/user";
-            // console.log("db.jsx",url)
-            const response = await fetch(url, {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": token
-                }
-            })
-            const json = await response.json()
-            // console.log("db.jsx/user:findAll",json)
-            return json
+            const response = await fetch(import.meta.env.VITE_API_SERVER_HOST + "/user", {
+                headers: { Authorization: token },
+                cache: "no-store",
+                signal: AbortSignal.timeout(15000)
+            });
+            if (!response.ok) return { error: true, status: response.status };
+            return response.json();
         },
     },
     command: {

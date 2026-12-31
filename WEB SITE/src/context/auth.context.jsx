@@ -1,5 +1,5 @@
 import { useNavigate } from "@solidjs/router";
-import { createContext, createEffect, createSignal, onMount, useContext } from "solid-js";
+import { createContext, createSignal, onCleanup, onMount, useContext } from "solid-js";
 import { db } from "~/lib/db";
 import { UseMsgCtx } from "./msg.context";
 
@@ -11,6 +11,16 @@ export function AuthCtxProv(props) {
     const ITEM_NAME = "user"
     const [auth, setAuth] = createSignal({});
     const { setMsg } = UseMsgCtx()
+
+    onMount(() => {
+        const syncSession = event => {
+            if (event.storageArea !== localStorage || (event.key !== ITEM_NAME && event.key !== null)) return;
+            try { setAuth(JSON.parse(localStorage.getItem(ITEM_NAME)) || null); }
+            catch { setAuth(null); }
+        };
+        window.addEventListener("storage", syncSession);
+        onCleanup(() => window.removeEventListener("storage", syncSession));
+    });
 
     const isLogin = () => {
         const ok = auth() && auth().username
@@ -31,7 +41,8 @@ export function AuthCtxProv(props) {
                 if ( response.data && response.data.name  ) {
                     saveSession(response.data);
                     setMsg()
-                    navigate("/dashboard")
+                    const backToUsers = new URLSearchParams(window.location.search).get("next") === "users";
+                    navigate(backToUsers ? "/users" : "/dashboard", { replace: true });
                 } else {
                     console.log("auth.context.jsx",response)
                     setMsg(
@@ -39,8 +50,7 @@ export function AuthCtxProv(props) {
                     )
                 }
             }
-        )
-
+        ).catch(() => setMsg("Server login tidak dapat dijangkau. Coba lagi."));
     }
 
     const logout = () => {
