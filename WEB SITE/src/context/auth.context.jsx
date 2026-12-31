@@ -17,15 +17,19 @@ export function AuthCtxProv(props) {
         return ok
     }
 
+    const saveSession = ({ id, name, role, token }) => {
+        const item = { id, username: name, role, token };
+        localStorage.setItem(ITEM_NAME, JSON.stringify(item));
+        setAuth(item);
+    };
+
     const login = (data) => {
         // console.log("auh.context,jsx:login",data);
         db.user.login(data).then(
             response => {
                 // console.log(response);
                 if ( response.data && response.data.name  ) {
-                    const item = { id: response.data.id, username: response.data.name, role: response.data.role, token: response.data.token };
-                    setAuth(item)
-                    localStorage.setItem(ITEM_NAME, JSON.stringify(item));
+                    saveSession(response.data);
                     setMsg()
                     navigate("/dashboard")
                 } else {
@@ -56,7 +60,7 @@ export function AuthCtxProv(props) {
     };
 
     return (
-        <AuthCtx.Provider value={{ auth, login, logout, isLogin, loadUser }}>
+        <AuthCtx.Provider value={{ auth, login, saveSession, logout, isLogin, loadUser }}>
             {props.children}
         </AuthCtx.Provider>
     )

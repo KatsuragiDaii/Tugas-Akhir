@@ -28,7 +28,16 @@ module.exports = (server) => {
     ]
 
     const socket = require("./socket.service")(server, ioCorsOrigins, cbSocketIO);
-    attachSmartGridSocket(socket, smartGrid);
+    const accounts = require('../../models/user.model');
+    const gridChannel = attachSmartGridSocket(socket, smartGrid, accounts.verify);
+    accounts.onChange(id => {
+        for (const client of gridChannel.sockets.values()) {
+            if (client.data.accountId === id) {
+                client.emit('smartgrid:expired');
+                client.disconnect();
+            }
+        }
+    });
     setSocketForMQTT(socket);
     require("./mqtt.service")(broker, TOPICS, cbMqtt);
 

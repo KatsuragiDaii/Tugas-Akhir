@@ -1,19 +1,15 @@
 const { verifyToken } = require("../middleware/verifyToken.middleware");
-
+const ctrl = require("../controller/users.controller");
 module.exports = app => {
-
-    var ctrl = require("../controller/users.controller");
-    var router = require("express").Router();
-
-    ctrl.createTable();
-
-    console.log("users.route:users.controller.js")
-
-    router.post("/login", ctrl.login);
-    router.post("/insert", ctrl.insert);
-    router.get("/byToken", verifyToken, ctrl.findByToken);
-    router.get("/", ctrl.findAll);
-    
-    app.use('/user', router);
-
-}
+  const router = require("express").Router();
+  ctrl.createTable();
+  router.use((req,res,next) => { res.set("Cache-Control","no-store"); next(); });
+  router.post("/login",ctrl.login);
+  router.use(verifyToken);
+  router.get("/byToken",ctrl.findByToken);
+  router.get("/",ctrl.findAll);
+  for (const action of ["profile","insert","edit","password","delete"]) {
+    router.post("/" + action, ctrl.change(action));
+  }
+  app.use("/user",router);
+};

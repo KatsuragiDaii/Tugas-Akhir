@@ -1,3 +1,4 @@
+import AccountEditor from "~/components/AccountEditor";
 import { createMemo, createResource, createSignal, For, Show } from "solid-js";
 import { UseAuthCtx } from "~/context/auth.context";
 import { roleLabel } from "~/components/AccountPage";
@@ -6,6 +7,14 @@ import { db } from "~/lib/db";
 export default function ContentUsers() {
   const { auth } = UseAuthCtx();
   const token = () => ["admin","dosen","asisten","root"].includes(auth()?.role) && auth()?.token;
+  const manage = () => ["admin","root"].includes(auth()?.role);
+  const [editor,setEditor] = createSignal(null);
+  const [notice,setNotice] = createSignal("");
+  const open = (mode,user) => { setNotice("");setEditor({mode,user}); };
+  const saved = () => {
+    setNotice({insert:"Pengguna ditambahkan.",edit:"Perubahan disimpan.",delete:"Pengguna dihapus.",password:"Kata sandi diganti."}[editor().mode]);
+    setQuery(""); setRole(""); refetch();
+  };
   const [query, setQuery] = createSignal("");
   const [role, setRole] = createSignal("");
   const [users, { refetch }] = createResource(token, async key => {
@@ -38,27 +47,35 @@ export default function ContentUsers() {
         <p>{users.loading ? "Memuat daftar…" : users.error ? "Data belum tersedia" : "Dari " + rows().length + " akun terdaftar"}</p>
       </div>
     </section>
+    <Show when={editor()} keyed>{item =>
+      <AccountEditor mode={item.mode} user={item.user} onDismiss={()=>setEditor(null)} onSaved={saved}/>
+    }</Show>
+    <Show when={notice()}><p role="status" class="sg-notice">{notice()}</p></Show>
     <section class="sg-card">
       <div class="sg-intro"><h2>Daftar pengguna</h2>
-        <button class="sg-secondary" disabled={users.loading} onClick={() => refetch()}>Muat ulang</button>
+        <div class="account-actions">
+          <Show when={manage()}><button class="sg-primary" onClick={()=>open("insert")}>Tambah pengguna</button></Show>
+          <button class="sg-secondary" disabled={users.loading} onClick={() => refetch()}>Muat ulang</button></div>
       </div>
       <Show when={users.error}><p role="alert" class="sg-notice sg-error">Gagal memuat pengguna. Coba muat ulang.</p></Show>
       <Show when={!users.loading && !users.error}>
         <Show when={filtered().length} fallback={<p class="sg-notice">Tidak ada pengguna yang cocok.</p>}>
           <div class="account-list">
             <For each={filtered()}>{user => {
-              const [visible, setVisible] = createSignal(false);
+              const own = () => user.id === auth()?.id;
               return <div class="account-row">
-                <div><strong>{user.name}</strong> {user.name === auth()?.username && <span class="sg-pill sg-online">Anda</span>}</div>
+                <div><strong>{user.name}</strong> {own() && <span class="sg-pill sg-online">Anda</span>}</div>
                 <span class="sg-pill sg-neutral">{roleLabel(user.role)}</span>
-                <Show when={user.password}>
-                  <div class="account-secret">
-                    <span>{visible() ? user.password : "••••••••"}</span>
-                    <button type="button" class="sg-secondary" aria-pressed={visible()} aria-label={(visible() ? "Sembunyikan" : "Tampilkan") + " kata sandi " + user.name} onClick={() => setVisible(!visible())}>
-                      {visible() ? "Sembunyikan" : "Tampilkan"}
-                    </button>
-                  </div>
-                </Show>
+                  <Show when={manage()}>
+                    <div class="account-actions">
+                      <Show when={own()}><a class="account-link" href="/profile">Edit profil</a></Show>
+                      <Show when={!own() && user.role!=="root"}>
+                        <button class="sg-secondary" onClick={()=>open("edit",user)}>Edit</button>
+                        <button class="sg-secondary" onClick={()=>open("password",user)}>Ganti kata sandi</button>
+                        <button class="sg-secondary account-delete" onClick={()=>open("delete",user)}>Hapus</button>
+                      </Show>
+                    </div>
+                  </Show>
               </div>;
             }}</For>
           </div>

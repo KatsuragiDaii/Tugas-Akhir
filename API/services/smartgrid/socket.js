@@ -9,6 +9,7 @@ function attachSmartGridSocket(io, service, verify = (token, done) => jwt.verify
     }
     authorizeGrid(client.handshake.auth?.token, verify, true, (error, user) => {
       if (error) return next(Object.assign(new Error(error.message), { data: { status: error.status } }));
+      client.data.accountId = user.id;
       client.data.expiresAt = Number.isFinite(user.exp) ? user.exp * 1000 : Infinity;
       next();
     });

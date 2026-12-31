@@ -18,7 +18,6 @@ export const db = {
             // if (json.error) {
             //     json = { error: json.error }
             // }
-            console.log("db.jsx", json)
             return json
         },
         async findByToken(data) {

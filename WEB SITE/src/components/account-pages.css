@@ -1,5 +1,5 @@
 .account-page .sg-control,.account-page .sg-confirmed,.account-row>*{min-width:0;overflow-wrap:anywhere}
-.account-identity,.account-secret{display:flex;align-items:center;gap:16px}
+.account-identity{display:flex;align-items:center;gap:16px}
 .account-identity{margin-top:14px}
 .account-identity h2{margin-top:0}
 .account-avatar{display:grid;place-items:center;flex:none;width:74px;aspect-ratio:1;border-radius:50%;background:#194e5b;color:white;font-size:26px;font-weight:700}
@@ -12,14 +12,26 @@
 .account-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.6fr) minmax(245px,1fr);align-items:center;border-top:1px solid #d4dfe2;gap:12px;padding:16px 0}
 .account-row:last-child{padding-bottom:0}
 .account-row .sg-pill{justify-self:start;white-space:normal}
-.account-secret{justify-content:space-between;font-size:14px}
 @media(max-width:850px){
   .account-row{grid-template-columns:minmax(0,1fr) auto}
-  .account-secret{grid-column:1/-1;flex-wrap:wrap}
 }
 @media(max-width:560px){
   .account-filters{grid-template-columns:1fr}
   .account-avatar{width:52px;font-size:18px}
   .account-page header h1,.analytics-shell header h1{font-size:clamp(18px,5vw,24px);overflow-wrap:anywhere}
 }
-@media print{.account-secret{display:none}}
+
+.account-dialog{margin:auto;border:0;border-radius:18px;background:white;color:#164c5b;width:min(470px,calc(100vw - 32px));max-height:90dvh;overflow:auto;padding:24px;overflow-wrap:anywhere}
+.account-dialog::backdrop{background:rgba(9,42,51,.55)}
+.account-dialog fieldset,.account-dialog form{display:grid;gap:14px;min-width:0}
+.account-dialog fieldset:empty{display:none}
+.account-dialog label{display:grid;gap:5px;font-size:14px;font-weight:600}
+.account-dialog input:not([type=checkbox]),.account-dialog select{border:1px solid #a8bcc3;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:400;width:100%;min-width:0;background:white}
+.account-dialog label.account-check,.account-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.account-check input{accent-color:#194e5b;width:18px;height:18px}
+.account-actions{justify-content:flex-end}
+.account-actions .account-danger{background:#a43031;border-color:#a43031}
+.account-actions .account-delete,.account-page .sg-error{color:#a43031}
+.account-page .account-row{grid-template-columns:minmax(0,1fr) minmax(105px,.5fr) minmax(270px,1.5fr)}
+@media(max-width:1100px){.account-page .account-row{grid-template-columns:minmax(0,1fr) auto}.account-row .account-actions{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:560px){.account-dialog{padding:18px}.account-actions .sg-secondary{padding:8px}}

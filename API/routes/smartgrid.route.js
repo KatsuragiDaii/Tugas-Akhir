@@ -1,11 +1,11 @@
 const express = require('express');
-const jwt = require('jsonwebtoken');
+const { verify } = require('../models/user.model');
 const { createSmartGridAuth } = require('../middleware/smartgrid-auth');
 const { service } = require('../services/smartgrid/runtime');
 
 module.exports = app => {
   const router = express.Router();
-  router.use(createSmartGridAuth((token, callback) => jwt.verify(token, process.env.SECRET_KEY, callback), { allowReadOnly: true }));
+  router.use(createSmartGridAuth(verify, { allowReadOnly: true }));
   router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   const log = require('../services/smartgrid/hmi-log');
   log.start(service);
