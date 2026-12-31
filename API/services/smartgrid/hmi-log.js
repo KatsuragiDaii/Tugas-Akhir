@@ -30,14 +30,16 @@ function start(service){
   });
 }
 async function page(req,res){
-  const {date,before}=req.query;
+  const all=req.query.all==='1' && req.query.export==='1';
+  const {before}=req.query;
+  const date=all?'1970-01-01':req.query.date;
   const from=Date.parse(date+'T00:00:00+07:00');
   if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(from)||new Date(from+25200000).toISOString().slice(0,10)!==date||
      (before!==undefined&&(!/^\d+$/.test(before)||!Number.isSafeInteger(+before))))return res.status(400).json({message:'Tanggal atau posisi log tidak valid.'});
   const size=req.query.export==='1'?500:15;
   try{
     await ensure();
-    const args=[from,from+86400000];
+    const args=all?[0,Number.MAX_SAFE_INTEGER]:[from,from+86400000];
     if(before)args.push(+before);
     const rows=await query('SELECT * FROM smartgrid_hmi_log WHERE received_ms>=? AND received_ms<? '+(before?'AND id<? ':'')+'ORDER BY id DESC LIMIT ?', [...args,size+1]);
     const more=rows.length>size;

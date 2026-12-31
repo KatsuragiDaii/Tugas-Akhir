@@ -1,3 +1,4 @@
+import ArchiveCsv from "~/components/ArchiveCsv";
 import { batch, createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import { UseAuthCtx } from "~/context/auth.context";
 import { db } from "~/lib/db";
@@ -102,6 +103,7 @@ export default function DeviceLogPanel(props) {
           <DownloadIcon class="h-4 w-4" />
           {exporting() ? `Mengunduh ${exportCount()} baris…` : "Unduh CSV tanggal ini"}
         </button>
+        <ArchiveCsv plant={props.plant} token={token()} parameters={props.parameters} buttonClass={buttonClass}/>
       </div>
 
       <div class="mt-3 text-sm leading-relaxed" role="status" aria-live="polite">

@@ -1,3 +1,4 @@
+import ArchiveCsv from "~/components/ArchiveCsv";
 import {createSignal,createEffect,createMemo,For,Show,onCleanup} from 'solid-js';
 import {registerRows,REGISTER_GROUPS} from '~/lib/grid-registers';
 import {deviceLogDate,deviceLogTime} from '~/lib/device-log';
@@ -71,6 +72,7 @@ export default function HmiLog(props){
         <button disabled={exporting()} onClick={()=>change(deviceLogDate())}>Hari ini</button>
         <button disabled={busy()} onClick={()=>bump(n=>n+1)}>Muat ulang</button>
         <button class="hmi-export" disabled={exporting()||!page().rows.length} onClick={csv}>{exporting()?'Menyiapkan…':'Unduh CSV harian'}</button>
+        <ArchiveCsv plant="smartgrid" token={props.token} buttonClass="hmi-export"/>
       </div>
       <p>Setiap paket HMI valid disimpan otomatis. Halaman pertama diperbarui tiap 5 detik untuk hari ini. Geser tabel untuk melihat semua sumber.</p>
       <p role="status">{error()||notice()}{page().failure?' Penyimpanan terakhir gagal. Periksa MySQL.':''}</p>
