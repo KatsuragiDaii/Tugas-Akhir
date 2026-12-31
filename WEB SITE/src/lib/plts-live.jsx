@@ -39,6 +39,7 @@ export function createPltsLive() {
     const device = createMemo(() => {
         const p = payload() || {};
         return {
+            sample: p,
             tilt: clamp(num(p[F.tiltServo]), 0, TILT_MAX),
             dimmer: clamp(num(p[F.dimmer]), 0, DIMMER_MAX),
             fan: num(p[F.fan]) > 0,

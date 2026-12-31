@@ -1,3 +1,4 @@
+import { createPlantStop, StopButton } from "~/lib/plant-stop.jsx";
 import PlantConnection from "~/components/PlantConnection";
 import { createEffect, createSignal, For, on } from "solid-js";
 import { A } from "@solidjs/router";
@@ -19,7 +20,7 @@ import { SOCKET_TAG } from "~/json/socket-tag-json";
 import { focusControl } from "~/lib/focus-control";
 import { DIMMER_MAX, TILT_MAX, createPltsLive } from "~/lib/plts-live";
 
-// Nilai awal simulasi; juga dipakai tombol "Reset Parameter"
+// Nilai awal simulasi
 const DEFAULTS = { tilt: 40, intensity: 800, fan: false, heater: false };
 
 // Intensitas cahaya di simulasi berskala 0..1200 W/m². Dimmer alat berskala 0..100 %, jadi saat alat
@@ -113,12 +114,17 @@ export default function ContentPLTS() {
     }, TRIGGER_MS);
   };
 
-  const reset = () => {
-    setSimTilt(DEFAULTS.tilt);
-    setSimIntensity(DEFAULTS.intensity);
-    setSimFan(DEFAULTS.fan);
-    setSimHeater(DEFAULTS.heater);
-  };
+  const stop = createPlantStop(live, [
+    { name: "pemanas", tag: PV_TAG.command.heater, get: d => d.sample[PV_TAG.field.heater], max: 1 },
+    { name: "dimmer", tag: PV_TAG.command.dimmer, get: d => d.sample[PV_TAG.field.dimmer], max: DIMMER_MAX },
+    { name: "kipas", tag: PV_TAG.command.fan, get: d => d.sample[PV_TAG.field.fan], max: 1 },
+    { name: "kemiringan", tag: PV_TAG.command.servoDown, get: d => d.sample[PV_TAG.field.tiltServo], max: TILT_MAX, down: true },
+  ], send, () => {
+    setSimTilt(0);
+    setSimIntensity(0);
+    setSimFan(false);
+    setSimHeater(false);
+  }, () => triggering() || draft() !== null);
 
   return (
     <div class="font-poppins text-sisgrid-ink animate-in fade-in duration-500 flex flex-col gap-5 px-2 py-5 sm:px-6">
@@ -144,7 +150,7 @@ export default function ContentPLTS() {
           <h2 id="ctl-title" class="text-[26px] font-bold leading-tight">Kontrol Simulator</h2>
 
           <PlantConnection live={live} />
-          <fieldset disabled={stale()} class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
+          <fieldset disabled={stop.busy() || (stale())} class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
           {/* Kemiringan: alat memakai servo yang digerakkan naik/turun; simulasi memakai slider */}
           {hasData() ? (
             <SpeedControl
@@ -193,15 +199,7 @@ export default function ContentPLTS() {
           <SimToggle id={CONTROL_IDS.fan} label="Fan/Kipas" checked={fan()} onChange={changeFan} />
           <SimToggle id={CONTROL_IDS.heater} label="Heater/Pemanas" checked={heater()} onChange={changeHeater} />
 
-          <button
-            type="button"
-            onClick={reset}
-            disabled={hasData()}
-            title={hasData() ? "Hanya untuk mode simulasi; saat terhubung ke alat, atur lewat kontrol di atas" : undefined}
-            class="rounded-lg bg-sisgrid-maroon px-4 py-3 text-[15px] font-bold text-white transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sisgrid-maroon disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
-          >
-            Reset Parameter
-          </button>
+          <StopButton stop={stop} live={live} />
           </fieldset>
         </section>
       </div>

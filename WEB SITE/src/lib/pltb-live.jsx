@@ -36,7 +36,7 @@ export function createPltbLive() {
 
     const device = createMemo(() => {
         const fanStep = Math.min(FAN_MAX_STEP, Math.max(0, num((payload() || {})[F.fanStep])));
-        return { fanStep, fanFraction: fanStep / FAN_MAX_STEP };
+        return { sample: payload() || {}, fanStep, fanFraction: fanStep / FAN_MAX_STEP };
     });
 
     return { connected, hasData, ageMs, fresh, online, device, readings, history };

@@ -1,3 +1,4 @@
+import { createPlantStop, StopButton } from "~/lib/plant-stop.jsx";
 import PlantConnection from "~/components/PlantConnection";
 import PlantGridReadings from "~/components/PlantGridReadings";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
@@ -167,11 +168,13 @@ export default function ContentPLTMH() {
     return sendTurbine(button, false);
   };
 
-  const reset = () => {
-    if (live.hasData()) return;
+  const stop = createPlantStop(live, [
+    { name: "pompa", tag: PLTMH_TAG.command.pumpDown, get: d => d.pumpLevel, max: PUMP_MAX_LEVEL, integer: true, down: true },
+    ...TURBINE_BUTTONS.map(b => ({ name: b.label, tag: b.command, get: d => d.turbineStates[b.key], max: 1 })),
+  ], send, () => {
     setSimPump(0);
     setSimTurbines(NO_TURBINE_ON);
-  };
+  }, () => !!pendingPump() || !!pendingTurbine());
 
   return (
     <div class="font-poppins text-sisgrid-ink animate-in fade-in duration-500 flex flex-col gap-5 px-2 py-5 sm:px-6">
@@ -203,7 +206,7 @@ export default function ContentPLTMH() {
           <h2 id="ctl-title" class="text-[26px] font-bold leading-tight">Kontrol PLTMH</h2>
 
           <PlantConnection live={live} />
-          <fieldset disabled={live.hasData() && !live.online()} class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
+          <fieldset disabled={stop.busy() || (live.hasData() && !live.online())} class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
           <SpeedControl
             id={CONTROL_IDS.pump}
             decreaseLabel="Kurangi tingkat pompa"
@@ -248,15 +251,7 @@ export default function ContentPLTMH() {
             />
           ))}
 
-          <button
-            type="button"
-            onClick={reset}
-            disabled={live.hasData()}
-            title={live.hasData() ? "Hanya untuk mode simulasi; saat terhubung ke alat, atur lewat tombol di atas" : undefined}
-            class="rounded-lg bg-sisgrid-maroon px-4 py-3 text-[15px] font-bold text-white transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sisgrid-maroon disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
-          >
-            Reset Simulasi
-          </button>
+          <StopButton stop={stop} live={live} />
           </fieldset>
         </section>
       </div>

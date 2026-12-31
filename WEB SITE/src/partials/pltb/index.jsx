@@ -1,3 +1,4 @@
+import { createPlantStop, StopButton } from "~/lib/plant-stop.jsx";
 import PlantConnection from "~/components/PlantConnection";
 import PlantGridReadings from "~/components/PlantGridReadings";
 import { createSignal } from "solid-js";
@@ -56,6 +57,10 @@ export default function ContentPLTB() {
     }
   };
 
+  const stop = createPlantStop(live, [
+    { name: "kipas", tag: PLTB_TAG.command.fanDown, get: d => d.sample[PLTB_TAG.field.fanStep], max: FAN_MAX_STEP, integer: true, down: true },
+  ], (tag, value) => command(SOCKET_TAG.pltb, { tag, value }, auth().token), () => setSimFan(0));
+
   return (
     <div class="font-poppins text-sisgrid-ink animate-in fade-in duration-500 flex flex-col gap-5 px-2 py-5 sm:px-6">
 
@@ -80,7 +85,7 @@ export default function ContentPLTB() {
           <h2 id="ctl-title" class="text-[26px] font-bold leading-tight">Kontrol PLTB</h2>
 
           <PlantConnection live={live} />
-          <fieldset disabled={live.hasData() && !live.online()} class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
+          <fieldset disabled={stop.busy() || (live.hasData() && !live.online())} class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
           <SpeedControl
             id={CONTROL_IDS.fan}
             decreaseLabel="Kurangi kecepatan kipas"
@@ -94,15 +99,7 @@ export default function ContentPLTB() {
             onIncrease={() => changeFan(1)}
           />
 
-          <button
-            type="button"
-            onClick={() => setSimFan(0)}
-            disabled={live.hasData()}
-            title={live.hasData() ? "Hanya untuk mode simulasi; saat terhubung ke alat, atur lewat tombol di atas" : undefined}
-            class="rounded-lg bg-sisgrid-maroon px-4 py-3 text-[15px] font-bold text-white transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sisgrid-maroon disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
-          >
-            Reset Simulasi
-          </button>
+          <StopButton stop={stop} live={live} />
           </fieldset>
         </section>
       </div>
