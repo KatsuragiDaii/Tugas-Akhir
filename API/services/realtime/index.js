@@ -2,6 +2,10 @@ var moment = require('moment-timezone');
 const SOCKET_TAG = require("./json/socket_tag.json");
 const { insert, create } = require('../../controller/insert.controller');
 const { setSocketForMQTT } = require('./mqtt.service');
+const deviceLog = require('../log/device-log.runtime');
+const { readMqttConfig } = require('./mqtt-config');
+const { attachSmartGridSocket } = require('../smartgrid/socket');
+const { service: smartGrid } = require('../smartgrid/runtime');
 
 const json = {
     [SOCKET_TAG.pltsPV]: { index: 0, data: require("./json/pv.json") },
@@ -13,7 +17,9 @@ const json = {
 
 module.exports = (server) => {
 
-    const brokerUrl = `mqtt://${process.env.MQTT_BROKER_HOST}:${process.env.MQTT_PORT}`
+    deviceLog.start(server);
+
+    const broker = readMqttConfig(process.env);
     const TOPICS = require("./json/topics.json")
 
     const ioCorsOrigins = [
@@ -21,14 +27,10 @@ module.exports = (server) => {
         `${process.env.CLIENT_SOCKET_HOST}`
     ]
 
-    mqttSinergi = require("./mqtt.service")(brokerUrl, TOPICS, cbMqtt);
-
-    require("./socket.service")(server, ioCorsOrigins, cbSocketIO)
-        .then(
-            socket => {
-                setSocketForMQTT(socket);
-            }
-        )
+    const socket = require("./socket.service")(server, ioCorsOrigins, cbSocketIO);
+    attachSmartGridSocket(socket, smartGrid);
+    setSocketForMQTT(socket);
+    require("./mqtt.service")(broker, TOPICS, cbMqtt);
 
 }
 
@@ -53,6 +55,7 @@ const ValueGenerator = (fieldValue, randomValue = 50, isToggle = false) => {
 }
 
 const cbSocketIO = (ioObject, client) => {
+    client.emit("plant:broker", require("./mqtt.service").isBrokerOnline());
 
     client.on(SOCKET_TAG.growattService, (data) => {
         console.log(data)
@@ -69,6 +72,8 @@ let periode = [null, null, null, null, null]
 let lastPeriode = [null, null, null, null, null]
 
 const cbMqtt = (socket, group, code, data) => {
+
+    deviceLog.recorder.observe(group, data);
 
     let index = 0;
     let payload = { _terminalTime: data._terminalTime };
@@ -103,7 +108,10 @@ const cbMqtt = (socket, group, code, data) => {
                 data => {
                     fileExist[index] = true;
                 }
-            )
+            ).catch(() => {
+                fileExist[index] = false;
+                console.error("Penyimpanan histori harian gagal; koneksi realtime tetap berjalan.");
+            })
         } else {
             insert({ group, periode: periode[index], data: payload })
         }

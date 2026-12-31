@@ -1,17 +1,17 @@
+import PlantConnection from "~/components/PlantConnection";
 import { createEffect, createSignal, For, on } from "solid-js";
 import { A } from "@solidjs/router";
 import PageHeader from "~/components/PageHeader";
 import { PowerIcon, SunIcon } from "~/components/icons";
-import Simulator3D from "~/components/simulator/Simulator3D";
-import SimulatorFallback from "~/components/simulator/SimulatorFallback";
-import { PV_CAMERA, createPvModel } from "~/components/simulator/pv-model";
+import PltsModelViewer from "~/components/simulator/PltsModelViewer";
 import SliderControl from "~/components/control/SliderControl";
 import SimToggle from "~/components/control/SimToggle";
 import SpeedControl from "~/components/control/SpeedControl";
 import ActivityPanel from "~/components/ActivityPanel";
+import DeviceLogPanel from "~/components/DeviceLogPanel";
 import { UseAuthCtx } from "~/context/auth.context";
 import { UseDataCtx } from "~/context/data.context";
-import { CONTROL_IDS, PLTS_PARTS } from "~/json/plts-parts-json";
+import { CONTROL_IDS } from "~/json/plts-parts-json";
 import { DEFAULT_PARAMETER, PLTS_PARAMETERS } from "~/json/plts-parameter-json";
 import { pltsPraktikum } from "~/json/plts-praktikum-json";
 import { PV_TAG } from "~/json/pv-tag-json";
@@ -47,6 +47,8 @@ export default function ContentPLTS() {
   const { command } = UseDataCtx();
   const live = createPltsLive();
   const online = live.online;
+  const hasData = live.hasData;
+  const stale = () => hasData() && !online();
 
   // Keadaan simulasi (dipakai saat alat belum mengirim data)
   const [simTilt, setSimTilt] = createSignal(DEFAULTS.tilt);
@@ -66,14 +68,14 @@ export default function ContentPLTS() {
     setDraft(null);
   }, { defer: true }));
 
-  // Keadaan yang ditampilkan: dari alat bila online, kalau tidak dari simulasi
-  const tilt = () => (online() ? live.device().tilt : simTilt());
-  const fan = () => (online() ? live.device().fan : simFan());
-  const heater = () => (online() ? live.device().heater : simHeater());
+  // Keadaan yang ditampilkan: pertahankan pembacaan terakhir saat data terlambat
+  const tilt = () => (hasData() ? live.device().tilt : simTilt());
+  const fan = () => (hasData() ? live.device().fan : simFan());
+  const heater = () => (hasData() ? live.device().heater : simHeater());
   const lampPercent = () => draft() ?? live.device().dimmer;
-  const intensity = () => (online() ? (lampPercent() / DIMMER_MAX) * MODEL_INTENSITY_MAX : simIntensity());
+  const intensity = () => (hasData() ? (lampPercent() / DIMMER_MAX) * MODEL_INTENSITY_MAX : simIntensity());
 
-  const send = (tag, value) => command(SOCKET_TAG.pltsPV, { tag, value: String(value) }, auth().token);
+  const send = (tag, value) => live.fresh() && command(SOCKET_TAG.pltsPV, { tag, value: String(value) }, auth().token);
 
   const changeFan = (next) => (online() ? send(PV_TAG.command.fan, next ? "1" : "0") : setSimFan(next));
   const changeHeater = (next) => (online() ? send(PV_TAG.command.heater, next ? "1" : "0") : setSimHeater(next));
@@ -101,6 +103,7 @@ export default function ContentPLTS() {
   // dibatalkan saat halaman ditutup, supaya tombol di alat tidak tertahan.
   const [triggering, setTriggering] = createSignal(false);
   const triggerLamp = () => {
+    if (!live.fresh()) return;
     const token = auth().token;
     setTriggering(true);
     command(SOCKET_TAG.pltsPV, { tag: PV_TAG.command.button, value: "1" }, token);
@@ -127,25 +130,11 @@ export default function ContentPLTS() {
 
       <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,342px)]">
 
-        <section class="rounded-3xl border-2 border-sisgrid-line bg-white p-6" aria-labelledby="sim-title">
+        <section class="rounded-3xl border-2 border-sisgrid-line bg-white p-4 sm:p-6" aria-labelledby="sim-title">
           <h2 id="sim-title" class="text-2xl font-bold">Simulator 3D</h2>
           <div class="mt-3">
-            <Simulator3D
-              class="h-[340px] sm:h-[420px]"
-              createModel={createPvModel}
-              camera={PV_CAMERA}
-              parts={PLTS_PARTS}
-              ariaLabel="Model 3D simulator PLTS"
+            <PltsModelViewer
               state={{ tilt: tilt(), intensity: intensity(), fan: fan(), heater: heater() }}
-              fallback={() => (
-                <SimulatorFallback
-                  class="absolute inset-0 h-full w-full p-2"
-                  tilt={tilt()}
-                  intensity={intensity()}
-                  fan={fan()}
-                  heater={heater()}
-                />
-              )}
               onSelect={(part) => focusControl(CONTROL_IDS[part?.control])}
             />
           </div>
@@ -154,23 +143,10 @@ export default function ContentPLTS() {
         <section class="flex flex-col gap-4 rounded-3xl border-2 border-sisgrid-line bg-white p-6" aria-labelledby="ctl-title">
           <h2 id="ctl-title" class="text-[26px] font-bold leading-tight">Kontrol Simulator</h2>
 
-          <p
-            class="flex items-start gap-2 rounded-lg bg-sisgrid-bg px-3 py-2 text-xs leading-snug text-gray-700"
-            role="status"
-            data-testid="mode-note"
-            data-mode={online() ? "alat" : "simulasi"}
-          >
-            <span
-              class={`mt-[3px] h-2.5 w-2.5 shrink-0 rounded-full ${online() ? "bg-emerald-500" : "bg-gray-400"}`}
-              aria-hidden="true"
-            />
-            {online()
-              ? "Terhubung ke alat. Kontrol mengirim perintah ke alat, dan model 3D mengikuti keadaan alat."
-              : "Mode simulasi: alat belum mengirim data. Kontrol hanya mengubah model 3D dan tidak mengirim perintah ke alat."}
-          </p>
-
+          <PlantConnection live={live} />
+          <fieldset disabled={stale()} class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
           {/* Kemiringan: alat memakai servo yang digerakkan naik/turun; simulasi memakai slider */}
-          {online() ? (
+          {hasData() ? (
             <SpeedControl
               id={CONTROL_IDS.tilt}
               decreaseLabel="Turunkan kemiringan panel"
@@ -188,11 +164,11 @@ export default function ContentPLTS() {
           <SliderControl
             id={CONTROL_IDS.light}
             label="Intensitas Cahaya"
-            unit={online() ? "%" : "W/m²"}
+            unit={hasData() ? "%" : "W/m²"}
             min={0}
-            max={online() ? DIMMER_MAX : MODEL_INTENSITY_MAX}
-            step={online() ? 1 : 50}
-            value={online() ? lampPercent() : simIntensity()}
+            max={hasData() ? DIMMER_MAX : MODEL_INTENSITY_MAX}
+            step={hasData() ? 1 : 50}
+            value={hasData() ? lampPercent() : simIntensity()}
             onInput={onLampInput}
             onCommit={onLampCommit}
           />
@@ -220,12 +196,13 @@ export default function ContentPLTS() {
           <button
             type="button"
             onClick={reset}
-            disabled={online()}
-            title={online() ? "Hanya untuk mode simulasi; saat terhubung ke alat, atur lewat kontrol di atas" : undefined}
+            disabled={hasData()}
+            title={hasData() ? "Hanya untuk mode simulasi; saat terhubung ke alat, atur lewat kontrol di atas" : undefined}
             class="rounded-lg bg-sisgrid-maroon px-4 py-3 text-[15px] font-bold text-white transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sisgrid-maroon disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
           >
             Reset Parameter
           </button>
+          </fieldset>
         </section>
       </div>
 
@@ -240,6 +217,8 @@ export default function ContentPLTS() {
         selectId="plts-activity-metric"
         filePrefix="plts-activity"
       />
+
+      <DeviceLogPanel plant="plts" parameters={PLTS_PARAMETERS} />
 
       {/* Praktikum PLTS lain dengan alat sungguhan; praktikum PV sudah ada di halaman ini */}
       <nav aria-label="Praktikum PLTS" class="flex flex-wrap items-center gap-2 text-sm">
@@ -256,6 +235,7 @@ export default function ContentPLTS() {
           )}
         </For>
       </nav>
+      
     </div>
   );
 }

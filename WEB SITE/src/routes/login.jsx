@@ -11,7 +11,7 @@ export default function Login(props) {
 
     onMount(
         () => {
-            if (auth() && auth().username) navigate("/dashboard")
+            if (new URLSearchParams(window.location.search).get("reauth") !== "1" && auth()?.username) navigate("/dashboard")
         }
     )
 

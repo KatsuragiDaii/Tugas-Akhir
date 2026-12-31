@@ -1,0 +1,42 @@
+[
+
+    { "attr": "target_v", "field": "MB_TARGET_V", "dataType": "int", "isDB": true },
+    { "attr": "reset_fault", "field": "MB_CMD_RESET_FAULT", "dataType": "int", "isDB": true },
+
+    { "attr": "pltmh_vin", "field": "MB_PLTMH_VIN", "dataType": "float", "isDB": true },
+    { "attr": "pltmh_vout", "field": "MB_PLTMH_VOUT", "dataType": "float", "isDB": true },
+    { "attr": "pltmh_iout", "field": "MB_PLTMH_IOUT", "dataType": "float", "isDB": true },
+    { "attr": "pltmh_eff", "field": "MB_PLTMH_EFF", "dataType": "float", "isDB": true },
+    { "attr": "pltmh_status", "field": "MB_PLTMH_STATUS", "dataType": "int", "isDB": true },
+    { "attr": "pltmh_kp", "field": "MB_PLTMH_KP", "dataType": "int", "isDB": false },
+    { "attr": "pltmh_ki", "field": "MB_PLTMH_KI", "dataType": "int", "isDB": false },
+    { "attr": "pltmh_kd", "field": "MB_PLTMH_KD", "dataType": "int", "isDB": false },
+    { "attr": "pltmh_ovp", "field": "MB_PLTMH_OVP", "dataType": "float", "isDB": false },
+    { "attr": "pltmh_ocp", "field": "MB_PLTMH_OCP", "dataType": "float", "isDB": false },
+
+    { "attr": "pltms_vin", "field": "MB_PLTMS_VIN", "dataType": "float", "isDB": true },
+    { "attr": "pltms_vout", "field": "MB_PLTMS_VOUT", "dataType": "float", "isDB": true },
+    { "attr": "pltms_iout", "field": "MB_PLTMS_IOUT", "dataType": "float", "isDB": true },
+    { "attr": "pltms_eff", "field": "MB_PLTMS_EFF", "dataType": "float", "isDB": true },
+    { "attr": "pltms_status", "field": "MB_PLTMS_STATUS", "dataType": "int", "isDB": true },
+    { "attr": "pltms_kp", "field": "MB_PLTMS_KP", "dataType": "int", "isDB": false },
+    { "attr": "pltms_ki", "field": "MB_PLTMS_KI", "dataType": "int", "isDB": false },
+    { "attr": "pltms_kd", "field": "MB_PLTMS_KD", "dataType": "int", "isDB": false },
+    { "attr": "pltms_ovp", "field": "MB_PLTMS_OVP", "dataType": "float", "isDB": false },
+    { "attr": "pltms_ocp", "field": "MB_PLTMS_OCP", "dataType": "float", "isDB": false },
+
+    { "attr": "pltmb_vin", "field": "MB_PLTMB_VIN", "dataType": "float", "isDB": true },
+    { "attr": "pltmb_vout", "field": "MB_PLTMB_VOUT", "dataType": "float", "isDB": true },
+    { "attr": "pltmb_iout", "field": "MB_PLTMB_IOUT", "dataType": "float", "isDB": true },
+    { "attr": "pltmb_eff", "field": "MB_PLTMB_EFF", "dataType": "float", "isDB": true },
+    { "attr": "pltmb_status", "field": "MB_PLTMB_STATUS", "dataType": "int", "isDB": true },
+    { "attr": "pltmb_kp", "field": "MB_PLTMB_KP", "dataType": "int", "isDB": false },
+    { "attr": "pltmb_ki", "field": "MB_PLTMB_KI", "dataType": "int", "isDB": false },
+    { "attr": "pltmb_kd", "field": "MB_PLTMB_KD", "dataType": "int", "isDB": false },
+    { "attr": "pltmb_ovp", "field": "MB_PLTMB_OVP", "dataType": "float", "isDB": false },
+    { "attr": "pltmb_ocp", "field": "MB_PLTMB_OCP", "dataType": "float", "isDB": false },
+
+    { "attr": "source_overload", "field": "MB_LS_SOURCE_OVERLOAD", "dataType": "float", "isDB": false },
+    { "attr": "suggested_donor", "field": "MB_LS_SUGGESTED_DONOR", "dataType": "float", "isDB": false }
+
+]

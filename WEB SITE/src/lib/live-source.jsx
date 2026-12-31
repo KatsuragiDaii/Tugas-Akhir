@@ -1,3 +1,4 @@
+import { UseSocketCtx } from "~/context/socket.context";
 import { createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import { UseDataCtx } from "~/context/data.context";
 
@@ -30,6 +31,7 @@ export const num = (value) => {
 //                 Kosong selama belum ada data, dan berhenti bertambah bila alat berhenti
 //                 mengirim. Hilang saat komponen dilepas (pindah halaman / refresh).
 export function createLiveSource(group, toReadings) {
+    const {brokerOnline: connected} = UseSocketCtx();
     const { data } = UseDataCtx();
 
     // Berubah hanya saat ada pesan baru (objek payload baru dari socket.context).
@@ -43,20 +45,23 @@ export function createLiveSource(group, toReadings) {
     const [lastSeen, setLastSeen] = createSignal(0);
     const [now, setNow] = createSignal(Date.now());
     createEffect(() => {
-        if (payload()) setLastSeen(Date.now());
+        setLastSeen(payload()?.receivedAtMs ?? (payload() ? Date.now() : 0));
     });
     onMount(() => {
         const timer = setInterval(() => setNow(Date.now()), 1000);
         onCleanup(() => clearInterval(timer));
     });
-    const online = createMemo(() => lastSeen() > 0 && now() - lastSeen() < ONLINE_MS);
+    const ageMs = createMemo(() => lastSeen() ? Math.max(0, now() - lastSeen()) : Infinity);
+    const hasData = createMemo(() => lastSeen() > 0);
+    const online = createMemo(() => connected() && ageMs() < ONLINE_MS);
+    const fresh = () => connected() && lastSeen() > 0 && Date.now() - lastSeen() < ONLINE_MS;
 
     const readings = createMemo(() => toReadings(payload() || {}));
 
     const [history, setHistory] = createSignal([]);
     createEffect(() => {
         if (!payload()) return;
-        const point = { t: Date.now(), ...readings() };
+        const point = { t: payload().receivedAtMs ?? Date.now(), ...readings() };
         setHistory((prev) => {
             const last = prev[prev.length - 1];
             if (last && point.t - last.t < SAMPLE_MS) return prev;
@@ -64,5 +69,5 @@ export function createLiveSource(group, toReadings) {
         });
     });
 
-    return { payload, online, readings, history };
+    return { payload, connected, hasData, ageMs, fresh, online, readings, history };
 }

@@ -1,3 +1,4 @@
+import {toMA,unitFor} from "./current-units.mjs";
 import { createMemo } from "solid-js";
 import { SOCKET_TAG } from "~/json/socket-tag-json";
 import { PLTB_TAG } from "~/json/pltb-tag-json";
@@ -16,19 +17,19 @@ const F = PLTB_TAG.field;
 //   device()   -> { fanStep, fanFraction: 0..1 } langkah kipas yang dilaporkan alat (0 selama belum ada data)
 //   readings() -> { windSpeed, voltage, current, rpm, power, fanStep }
 //                 semuanya 0 selama belum ada data; voltage = nilai alat / 100 (sama dengan halaman lama);
-//                 power = voltage x current
+//                 power (W) = voltage x current (mA) / 1000
 //   history()  -> riwayat pembacaan untuk grafik dan CSV, lihat createLiveSource
 export function createPltbLive() {
 
-    const { payload, online, readings, history } = createLiveSource(SOCKET_TAG.pltb, (p) => {
+    const { payload, connected, hasData, ageMs, fresh, online, readings, history } = createLiveSource(SOCKET_TAG.pltb, (p) => {
         const voltage = num(p[F.voltage]) / 100;
-        const current = num(p[F.current]);
+        const current = toMA(num(p[F.current]),unitFor("pltb"));
         return {
             windSpeed: num(p[F.windSpeed]),
             voltage,
             current,
             rpm: num(p[F.turbinRotation]),
-            power: voltage * current,
+            power: voltage * current / 1000,
             fanStep: num(p[F.fanStep]),
         };
     });
@@ -38,5 +39,5 @@ export function createPltbLive() {
         return { fanStep, fanFraction: fanStep / FAN_MAX_STEP };
     });
 
-    return { online, device, readings, history };
+    return { connected, hasData, ageMs, fresh, online, device, readings, history };
 }

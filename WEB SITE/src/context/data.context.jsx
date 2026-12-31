@@ -50,6 +50,7 @@ export function DataCtxProv(props) {
                 },
             });
         }
+        return response;
     }
 
     const [data, setData] = createSignal(initialValue);

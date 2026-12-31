@@ -10,8 +10,8 @@ export const PLTS_PARAMETERS = [
     // Kartu memakai "%" seperti gauge di halaman PV; sumbu grafik "cd" mengikuti desain.
     { key: "light",       label: "Light Intensity", unit: "%",   chartUnit: "cd", icon: "bulb" },
     { key: "voltage",     label: "Voltage",         unit: " V",  chartUnit: "V",  icon: "bolt" },
-    { key: "current",     label: "Current",         unit: " A",  chartUnit: "A",  icon: "bolt" },
-    { key: "power",       label: "Power",           unit: " W",  chartUnit: "W",  icon: "bolt" },
+    { key: "current",     label: "Current",         unit: " mA",  chartUnit: "mA",  decimals: 3, icon: "bolt" },
+    { key: "power",       label: "Power",           unit: " W",  chartUnit: "W",  decimals: 5, icon: "bolt" },
 ];
 
 // Parameter yang dipilih saat halaman dibuka

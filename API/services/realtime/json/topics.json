@@ -3,5 +3,6 @@
     "data/telu/ongrid/+",
     "data/telu/offgrid/+",
     "data/telu/pltb/+",
-    "data/telu/pltmh/+"
+    "data/telu/pltmh/+",
+    "data/telu/smartgrid/+"
 ]

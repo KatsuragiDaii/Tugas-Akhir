@@ -10,9 +10,9 @@
 export const PLTB_PARAMETERS = [
     { key: "windSpeed", label: "Wind Speed",       unit: " m/s", chartUnit: "m/s",   icon: "wind" },
     { key: "voltage",   label: "Voltage",          unit: " V",   chartUnit: "V",     icon: "bolt" },
-    { key: "current",   label: "Current",          unit: " A",   chartUnit: "A",     icon: "bolt" },
+    { key: "current",   label: "Current",          unit: " mA",   chartUnit: "mA",     decimals: 3, icon: "bolt" },
     { key: "rpm",       label: "Turbine Rotation", unit: " RPM", chartUnit: "RPM",   icon: "rotate" },
-    { key: "power",     label: "Power",            unit: " W",   chartUnit: "W",     icon: "bolt" },
+    { key: "power",     label: "Power",            unit: " W",   chartUnit: "W",     decimals: 5, icon: "bolt" },
     { key: "fanStep",   label: "Fan Step",         unit: " / 10", chartUnit: "step (0-10)", icon: "fan", decimals: 0 },
 ];
 

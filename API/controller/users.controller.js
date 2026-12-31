@@ -61,18 +61,14 @@ exports.login = (request, response) => {
   // console.log("IP", request.ip)
   model.findByName(body.username, (err, row) => {
     if (err) {
-      console.log(err);
-      response.status(500).send({
-        error: false,
-        message: err.message || `Some error occurred .`,
-      });
+      console.error("Login database error", err.code);
+      return response.status(503).json({ error: true, message: "Database belum tersedia. Coba masuk lagi sebentar." });
     } else {
       const json = JSON.parse(JSON.stringify(row));
-      console.log("users.controller.js:login", json)
       const data = json.data;
       if (json.state) {
         bcrypt.compare(body.password, data.password, function (err, result) {
-          console.log("bcrypt", err, result);
+          delete data.password;
           if (result) {
             data.token = jwt.sign(
               { id: data.id, role: data.role },
