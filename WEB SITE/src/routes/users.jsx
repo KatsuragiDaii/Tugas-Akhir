@@ -1,12 +1,6 @@
-import ContentLayout from "~/partials/layout/content.layout.jsx";
+import { AccountPage } from "~/components/AccountPage";
 import ContentUsers from "~/partials/users";
 
-export default function Users() {  
-
-  return (
-    <ContentLayout title={`Pengaturan User`} >
-        <ContentUsers />
-    </ContentLayout>
-  );
-
+export default function Users() {
+  return <AccountPage group title="Pengaturan User"><ContentUsers/></AccountPage>;
 }

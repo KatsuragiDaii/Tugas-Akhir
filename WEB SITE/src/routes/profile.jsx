@@ -1,13 +1,6 @@
-import ContentLayout from "~/partials/layout/content.layout.jsx";
-import ContentPLTB from "~/partials/pltb";
+import { AccountPage } from "~/components/AccountPage";
 import ContentProfile from "~/partials/profile";
 
-export default function Profile() {  
-
-  return (
-    <ContentLayout title={`User Profile`} >
-        <ContentProfile />
-    </ContentLayout>
-  );
-
+export default function Profile() {
+  return <AccountPage title="Profil"><ContentProfile/></AccountPage>;
 }

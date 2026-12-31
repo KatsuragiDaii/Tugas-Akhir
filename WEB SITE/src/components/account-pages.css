@@ -1,0 +1,25 @@
+.account-page .sg-control,.account-page .sg-confirmed,.account-row>*{min-width:0;overflow-wrap:anywhere}
+.account-identity,.account-secret{display:flex;align-items:center;gap:16px}
+.account-identity{margin-top:14px}
+.account-identity h2{margin-top:0}
+.account-avatar{display:grid;place-items:center;flex:none;width:74px;aspect-ratio:1;border-radius:50%;background:#194e5b;color:white;font-size:26px;font-weight:700}
+.account-role{font-size:30px;margin:6px 0}
+.account-link{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.account-filters{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(150px,1fr);gap:16px;margin-top:18px}
+.account-filters label{font-size:14px;font-weight:600;min-width:0}
+.account-filters input,.account-filters select{display:block;width:100%;border:1px solid #a8bcc3;border-radius:10px;background:white;padding:10px 12px;margin-top:6px;font:inherit;font-weight:400;font-size:16px;height:46px}
+.account-list,.account-page .sg-card>.sg-notice{margin-top:18px}
+.account-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.6fr) minmax(245px,1fr);align-items:center;border-top:1px solid #d4dfe2;gap:12px;padding:16px 0}
+.account-row:last-child{padding-bottom:0}
+.account-row .sg-pill{justify-self:start;white-space:normal}
+.account-secret{justify-content:space-between;font-size:14px}
+@media(max-width:850px){
+  .account-row{grid-template-columns:minmax(0,1fr) auto}
+  .account-secret{grid-column:1/-1;flex-wrap:wrap}
+}
+@media(max-width:560px){
+  .account-filters{grid-template-columns:1fr}
+  .account-avatar{width:52px;font-size:18px}
+  .account-page header h1,.analytics-shell header h1{font-size:clamp(18px,5vw,24px);overflow-wrap:anywhere}
+}
+@media print{.account-secret{display:none}}

@@ -17,7 +17,7 @@ export default function MainLayoutResponsive(props) {
 
     // Halaman yang sudah memakai tampilan baru (header sendiri, tanpa MyNavBar putih).
     // Untuk menerapkan ke halaman lain, tambahkan path-nya di sini.
-    const REDESIGNED_PATHS = ["/dashboard", "/plts", "/pltmh", "/pltb", "/smartgrid", "/ai-analitik"];
+    const REDESIGNED_PATHS = ["/dashboard", "/plts", "/pltmh", "/pltb", "/smartgrid", "/ai-analitik", "/profile", "/users"];
     const redesigned = () => REDESIGNED_PATHS.includes(location.pathname.replace(/\/+$/, ""));
 
     // Navigation must reset the actual scroll container, not the locked body.

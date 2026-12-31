@@ -9,7 +9,9 @@ import CurveLab from '~/components/analytics/CurveLab';
 import ScenarioLab from '~/components/analytics/ScenarioLab';
 import PreviewCurveLab from '~/components/analytics/PreviewCurveLab';
 import PreviewOptimization from '~/components/analytics/PreviewOptimization';
+import '~/components/smartgrid/smartgrid.css';
 import '~/components/analytics/analytics.css';
+import '~/components/analytics/grid-layout.css';
 import '~/components/analytics/preview-analytics.css';
 
 function AnalyticsBody() {
@@ -26,13 +28,18 @@ function AnalyticsBody() {
   };
 
   return <>
-    <div class="ea-intro">
-      <div>
-        <span class="ea-badge ea-preview-badge">ANALITIK ENERGI</span>
-        <p>Pantau pembacaan alat atau buka simulasi untuk membandingkan skenario.</p>
+    <section class="sg-regulation">
+      <div class="sg-control">
+        <span class="sg-eyebrow">ANALITIK ENERGI</span>
+        <h2>{tab()==="actual" ? "Pemantauan pembangkit" : tab()==="curves" ? "Kurva arus dan tegangan" : "Distribusi daya Smart Grid"}</h2>
+        <p>{tab()==="actual" ? "Pantau daya PLTS, PLTB, PLTMH dan keluaran HMI Smart Grid." : tab()==="curves" ? "Bandingkan hasil pengukuran dengan kurva simulasi." : "Bandingkan rencana distribusi daya untuk cluster A, B dan C."}</p>
       </div>
-      <button type="button" class="ea-secondary ea-no-print" onClick={() => window.print()}>Cetak ringkasan</button>
-    </div>
+      <div class="sg-confirmed">
+        <span class="sg-eyebrow">RINGKASAN</span>
+        <p>{tab()==="actual" ? "Data aktual · Waktu WIB" : "Pratinjau simulasi"}</p>
+        <button type="button" class="sg-secondary ea-no-print" onClick={() => window.print()}>Cetak ringkasan</button>
+      </div>
+    </section>
     <div class="ea-preview-disclosure" hidden={tab()==="actual"}>
       <strong>PRATINJAU FITUR</strong>
       <span>Panel simulasi di bawah menggunakan data sintetis. Model AI belum dilatih. Rekomendasi dihitung di browser dan tidak dikirim ke alat.</span>
@@ -46,6 +53,7 @@ function AnalyticsBody() {
         aria-selected={tab() === 'scenario'} tabindex={tab() === 'scenario' ? 0 : -1}
         onClick={() => setTab('scenario')}>Optimasi SmartGrid</button>
     </div>
+    <div class="ea-page">
     <div id="ea-actual-panel" role="tabpanel" aria-labelledby="ea-actual-tab" hidden={tab()!=='actual'}>
       <Actual/>
     </div>
@@ -66,16 +74,17 @@ function AnalyticsBody() {
       <PreviewOptimization/>
     </div>
     <p class="ea-footnote" hidden={tab()==="actual"}>Cetak ringkasan memuat pratinjau pada tab aktif. Gunakan tombol unduh di bagian lanjutan untuk menyimpan hasil pengukuran dan rencana cluster.</p>
+    </div>
   </>;
 }
 
 export default function EnergyAnalytics() {
   const {auth} = UseAuthCtx();
   return <ContentLayout bg="bg-sisgrid-bg">
-    <div class="ea-page font-poppins">
+    <div class="sg-page analytics-shell font-poppins">
       <PageHeader title="AI Analitik & Optimasi" icon={<AnalyticsIcon class="w-12 h-12"/>}/>
       <Show when={canReadGrid(auth()?.role) && auth()?.token} keyed
-        fallback={<p class="ea-card" role="alert">Masuk dengan akun praktikum untuk membuka analisis data.</p>}>
+        fallback={<p class="sg-notice sg-error" role="alert">Masuk dengan akun praktikum untuk membuka analisis data.</p>}>
         {() => <AnalyticsBody/>}
       </Show>
     </div>
