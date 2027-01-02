@@ -35,7 +35,7 @@ export function AuthCtxProv(props) {
 
     const login = (data) => {
         // console.log("auh.context,jsx:login",data);
-        db.user.login(data).then(
+        return db.user.login(data).then(
             response => {
                 // console.log(response);
                 if ( response.data && response.data.name  ) {

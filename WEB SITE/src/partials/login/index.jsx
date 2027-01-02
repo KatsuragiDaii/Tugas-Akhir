@@ -1,64 +1,39 @@
-import { createSignal } from "solid-js";
+import { createSignal, Show, onMount } from "solid-js";
 import { UseAuthCtx } from "~/context/auth.context";
-import styles from "../../css/login.module.css"
-import MessageViewer from "../../components/message-viewer"
+import { UseMsgCtx } from "~/context/msg.context";
 
 export default function FormLogin() {
-
-    const { login } = UseAuthCtx();
-
-    const [username, setusername] = createSignal("");
-    const [password, setPassword] = createSignal("");
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        login({ username: username(), password: password() })
-
-    };
-
-    return (
-        <div
-            class={`${styles.formcontainer} min-h-64 flex flex-col p-8 justify-center items-center bg-white shadow-lg rounded-lg`}
-        >
-            {/* Header Section */}
-            <div class="text-center mb-8">
-                <h1 class="font-serif text-xl font-bold">WELCOME</h1>
-                <p class="font-serif text-lg">PRAKTIKUM PENERAPAN SISTEM</p>
-                <p class="font-serif text-lg">CERDAS ENERGI BARU TERBARUKAN</p>
-            </div>
-
-            {/* Form Section */}
-            <div class="w-full max-w-sm flex flex-col justify-center items-center">
-                <form onSubmit={handleSubmit} class="w-full">
-                    <label class="block mb-2 font-medium text-gray-700">
-                        Username:
-                        <input
-                            type="text"
-                            value={username()}
-                            onInput={(e) => setusername(e.target.value)}
-                            class="block w-full mt-1 p-2 border border-gray-300 rounded-md focus:ring focus:ring-blue-200"
-                        />
-                    </label>
-
-                    <label class="block mb-4 font-medium text-gray-700">
-                        Password:
-                        <input
-                            type="password"
-                            value={password()}
-                            onInput={(e) => setPassword(e.target.value)}
-                            class="block w-full mt-1 p-2 border border-gray-300 rounded-md focus:ring focus:ring-blue-200"
-                        />
-                    </label>
-                    <MessageViewer />
-                    <button
-                        type="submit"
-                        class="w-full py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300"
-                    >
-                        Login
-                    </button>
-                </form>
-            </div>
-        </div>
-    )
+  const { login } = UseAuthCtx();
+  const { msg, setMsg } = UseMsgCtx();
+  const [visible, setVisible] = createSignal(false);
+  const [busy, setBusy] = createSignal(false);
+  onMount(() => setMsg(""));
+  async function submit(event) {
+    event.preventDefault();
+    if (busy()) return;
+    const data = new FormData(event.currentTarget);
+    setMsg("");
+    setBusy(true);
+    try { await login({username:data.get("username").trim(),password:data.get("password")}); }
+    finally { setBusy(false); }
+  }
+  return <form class="lab-form" onSubmit={submit}>
+    <span class="lab-kicker">SISGRID Laboratory</span>
+    <h1>Masuk</h1>
+    <p>Gunakan akun praktikum Anda untuk membuka dashboard.</p>
+    <label for="lab-user">Nama pengguna</label>
+    <input id="lab-user" name="username" type="text" required autocomplete="username" placeholder="Nama pengguna Anda" autocapitalize="none"/>
+    <label for="lab-pass">Kata sandi</label>
+    <div class="lab-pass">
+      <input id="lab-pass" name="password" type={visible()?"text":"password"} required autocomplete="current-password" placeholder="Kata sandi Anda"/>
+      <button type="button" aria-label={visible()?"Sembunyikan kata sandi":"Tampilkan kata sandi"} onClick={()=>setVisible(!visible())}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>
+          <Show when={visible()}><path d="M3 3 21 21"/></Show>
+        </svg>
+      </button>
+    </div>
+    <Show when={typeof msg()==="string" && msg()}><p class="lab-error" role="alert">{msg()}</p></Show>
+    <button type="submit" class="lab-enter" disabled={busy()}>{busy()?"Memeriksa akun…":"Masuk"}</button>
+  </form>;
 }

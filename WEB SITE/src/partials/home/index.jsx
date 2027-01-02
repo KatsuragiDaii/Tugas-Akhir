@@ -1,35 +1,29 @@
-import { useNavigate } from "@solidjs/router";
-import { UseAuthCtx } from "~/context/auth.context";
+import { Campus, EnterLink } from "~/components/PublicPage";
+import { SunIcon, WindIcon, DropIcon, GridIcon, AnalyticsIcon } from "~/components/icons";
 
 export default function HomeContent() {
-  const navigate = useNavigate();
-
-  const { auth, isLogin } = UseAuthCtx();
-
-  const handleLogin = () => {
-    auth()
-      ? navigate("/dashboard")
-      : navigate(import.meta.env.VITE_REDIRECT_TO_LOGIN);
-  };
-
-  return (
-    <div class="text-center max-w-3xl h-screen ">
-      <div class="flex flex-col justify-center items-center h-full">
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-light mb-4">
-          Selamat Datang Pada Praktikum Energi Baru Terbarukan
-        </h1>
-        <p class="text-lg sm:text-xl md:text-2xl mb-8">
-          Silahkan Login Terlebih Dahulu!
-        </p>
-        <button
-          class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg animate-bounce repeat-infinite"
-          onClick={handleLogin}
-        >
-          {
-            isLogin() ? "MORE" : "LOGIN"
-          }
-        </button>
+  const modules = [
+    [SunIcon,"PLTS","Iradiasi dan daya panel surya"],
+    [WindIcon,"PLTB","Kecepatan angin dan putaran turbin"],
+    [DropIcon,"PLTMH","Debit air dan kinerja turbin"],
+    [GridIcon,"Smart Grid","Distribusi daya antarklaster"],
+    [AnalyticsIcon,"AI Analitik","Data pengukuran dan simulasi"]
+  ];
+  return <>
+    <section class="lab-split">
+      <div class="lab-copy">
+        <span class="lab-kicker">SISGRID Laboratory</span>
+        <h1>Praktikum Energi Baru Terbarukan</h1>
+        <p>Amati pembangkitan listrik dari matahari, angin, dan air. Bandingkan hasil pengukuran dan telusuri distribusi daya melalui Smart Grid.</p>
+        <div class="lab-actions"><EnterLink/><a class="lab-more" href="/about">Tentang praktikum</a></div>
       </div>
-    </div>
-  );
+      <Campus/>
+    </section>
+    <section aria-labelledby="modules">
+      <h2 id="modules">Modul praktikum</h2>
+      <div class="lab-modules">{modules.map(([Icon,title,text]) =>
+        <article class="lab-card"><Icon class="lab-symbol"/><h3>{title}</h3><p>{text}</p></article>
+      )}</div>
+    </section>
+  </>;
 }

@@ -17,8 +17,9 @@ export default function MainLayoutResponsive(props) {
 
     // Halaman yang sudah memakai tampilan baru (header sendiri, tanpa MyNavBar putih).
     // Untuk menerapkan ke halaman lain, tambahkan path-nya di sini.
-    const REDESIGNED_PATHS = ["/dashboard", "/plts", "/pltmh", "/pltb", "/smartgrid", "/ai-analitik", "/profile", "/users"];
-    const redesigned = () => REDESIGNED_PATHS.includes(location.pathname.replace(/\/+$/, ""));
+    const publicPage = () => ["", "/about", "/login"].includes(location.pathname.replace(/\/+$/, ""));
+    const REDESIGNED_PATHS = [ "/dashboard", "/plts", "/pltmh", "/pltb", "/smartgrid", "/ai-analitik", "/profile", "/users"];
+    const redesigned = () => publicPage() || REDESIGNED_PATHS.includes(location.pathname.replace(/\/+$/, ""));
 
     // Navigation must reset the actual scroll container, not the locked body.
     createEffect(() => {
@@ -39,7 +40,7 @@ export default function MainLayoutResponsive(props) {
 
     createEffect(
         () => {
-            if (location.pathname !== "/" && location.pathname !== "/about") {
+            if (!publicPage()) {
                 if (!auth() || !auth().username) navigate(import.meta.env.VITE_REDIRECT_TO_LOGIN)
             }
             if (location.pathname === "/users" && auth() && auth().role === roles.praktikan) navigate(import.meta.env.VITE_REDIRECT_TO_HOME)
@@ -50,7 +51,7 @@ export default function MainLayoutResponsive(props) {
     return (
         <div class="sisgrid-shell flex w-full bg-sisgrid-bg">
             {/* Sidebar */}
-            <Show when={location.pathname !== "/" && location.pathname !== "/about" && location.pathname !== "/login"}>
+            <Show when={!publicPage()}>
                 <Sidebar items={menuRows} />
             </Show>
 
